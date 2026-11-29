@@ -1,0 +1,16 @@
+<div style="margin-bottom: 25px; padding: 0; background: #ecf0f1; border-radius: 4px; display: flex; overflow: hidden;">
+  <%# Определяем активную вкладку для подсветки %>
+  <% current_path = request.path %>
+  
+  <%= link_to "Брони", admin_bookings_path, 
+      style: "padding: 12px 20px; color: #2c3e50; text-decoration: none; #{current_path == admin_bookings_path ? 'background: #bdc3c7; font-weight: bold;' : ''}" %>
+      
+  <%= link_to "Счета", admin_invoices_path, 
+      style: "padding: 12px 20px; color: #2c3e50; text-decoration: none; #{current_path == admin_invoices_path ? 'background: #bdc3c7; font-weight: bold;' : ''}" %>
+      
+  <%= link_to "Зоны", admin_zones_path, 
+      style: "padding: 12px 20px; color: #2c3e50; text-decoration: none; #{current_path.include?('zones') || current_path.include?('workspaces') ? 'background: #bdc3c7; font-weight: bold;' : ''}" %>
+      
+  <%= link_to "Сотрудники", admin_users_path, 
+      style: "padding: 12px 20px; color: #2c3e50; text-decoration: none; #{current_path == admin_users_path ? 'background: #bdc3c7; font-weight: bold;' : ''}" %>
+</div>

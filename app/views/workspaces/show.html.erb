@@ -44,6 +44,8 @@
   <p>Тарифы не указаны.</p>
 <% end %>
 
-<div style="margin-top: 20px;">
-  <%= link_to "Забронировать", new_booking_path(workspace_id: @workspace.id) %>
-</div>
+<% unless admin? %>
+  <div style="margin-top: 20px;">
+    <%= link_to "Забронировать", new_booking_path(workspace_id: @workspace.id), style: "background: #3498db; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;" %>
+  </div>
+<% end %>

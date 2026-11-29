@@ -1,0 +1,39 @@
+<p><%= link_to "← Назад к зонам", admin_zones_path %></p>
+
+<h1>Добавление рабочего места в зону: <%= @zone.name %></h1>
+
+<% if @workspace.errors.any? %>
+  <div class="flash alert">
+    <ul>
+      <% @workspace.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: [:admin, @zone, @workspace], local: true do |f| %>
+  <div style="margin-bottom: 10px;">
+    <%= f.label :name, "Название (например, Стол 5 или Переговорная)" %>
+    <%= f.text_field :name, required: true, style: "width: 100%;" %>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <%= f.label :type, "Тип места" %>
+    <%= f.select :type, [["Стол (desk)", "desk"], ["Переговорная (meeting_room)", "meeting_room"], ["Конференц-зал (conference_room)", "conference_room"]], {}, { style: "width: 100%;" } %>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <%= f.label :capacity, "Вместимость (чел.)" %>
+    <%= f.number_field :capacity, required: true, min: 1, style: "width: 100%;" %>
+  </div>
+
+  <div style="margin-bottom: 15px;">
+    <%= f.label :description, "Описание (необязательно)" %>
+    <%= f.text_area :description, style: "width: 100%;" %>
+  </div>
+
+  <div>
+    <%= f.submit "Добавить место", style: "background: #27ae60; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer;" %>
+  </div>
+<% end %>

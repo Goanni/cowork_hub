@@ -1,0 +1,9 @@
+<h1>Мой профиль</h1>
+
+<div style="border: 1px solid #ccc; padding: 20px; border-radius: 8px; max-width: 500px; margin-top: 20px; background: #f9f9f9;">
+  <p><strong>Имя:</strong> <%= @user.first_name %></p>
+  <p><strong>Фамилия:</strong> <%= @user.last_name %></p>
+  <p><strong>Email:</strong> <%= @user.email %></p>
+  <p><strong>Телефон:</strong> <%= @user.phone.present? ? @user.phone : "Не указан" %></p>
+  <p><strong>Роль:</strong> <%= @user.role.name == "admin" ? "Администратор" : "Резидент" %></p>
+</div>

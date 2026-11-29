@@ -1,0 +1,86 @@
+<%= render "admin/shared/nav" %>
+
+<h1>Сотрудники (Администраторы)</h1>
+
+<h2>Создать нового сотрудника</h2>
+
+<% if @new_admin.errors.any? %>
+  <div class="flash alert" style="position: static; margin-bottom: 15px;">
+    <ul>
+      <% @new_admin.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @new_admin, url: admin_users_path, local: true, autocomplete: "off", style: "margin-bottom: 30px; padding: 15px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 5px;" do |f| %>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+    <div>
+      <%= f.label :last_name, "Фамилия" %>
+      <%= f.text_field :last_name, required: true, autocomplete: "off", style: "width: 100%;" %>
+    </div>
+    <div>
+      <%= f.label :first_name, "Имя" %>
+      <%= f.text_field :first_name, required: true, autocomplete: "off", style: "width: 100%;" %>
+    </div>
+  </div>
+  
+  <div style="margin-bottom: 10px;">
+    <%= f.label :email, "Email (будет логином)" %>
+    <%= f.email_field :email, required: true, autocomplete: "off", style: "width: 100%;" %>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <%= f.label :phone, "Телефон" %>
+    <%= f.text_field :phone, autocomplete: "off", style: "width: 100%;" %>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+    <div>
+      <%= f.label :password, "Пароль" %>
+      <%= f.password_field :password, required: true, autocomplete: "new-password", style: "width: 100%;" %>
+    </div>
+    <div>
+      <%= f.label :password_confirmation, "Повторите пароль" %>
+      <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", style: "width: 100%;" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.submit "Создать сотрудника", style: "background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;" %>
+  </div>
+<% end %>
+
+<h2>Список сотрудников</h2>
+
+<table style="border-collapse: collapse; width: 100%; margin-top: 20px;">
+  <thead>
+    <tr style="background: #f0f0f0;">
+      <th style="border: 1px solid #ccc; padding: 8px;">ID</th>
+      <th style="border: 1px solid #ccc; padding: 8px;">Имя</th>
+      <th style="border: 1px solid #ccc; padding: 8px;">Email</th>
+      <th style="border: 1px solid #ccc; padding: 8px;">Роль</th>
+      <th style="border: 1px solid #ccc; padding: 8px;">Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @users.where(role: Role.find_by(name: "admin")).each do |user| %>
+      <tr>
+        <td style="border: 1px solid #ccc; padding: 8px; text-align: center;"><%= user.id %></td>
+        <td style="border: 1px solid #ccc; padding: 8px;"><%= user.last_name %> <%= user.first_name %></td>
+        <td style="border: 1px solid #ccc; padding: 8px;"><%= user.email %></td>
+        <td style="border: 1px solid #ccc; padding: 8px; text-align: center;">
+          <strong><%= user.id == 1 ? "Хозяин коворкинга" : "Администратор" %></strong>
+        </td>
+        <td style="border: 1px solid #ccc; padding: 8px;">
+          <% if user != current_user && user.id != 1 %>
+            <%= button_to "Удалить", admin_user_path(user), method: :delete, data: { confirm: "Вы уверены, что хотите удалить этого сотрудника?" }, style: "background: #e74c3c; color: white; border: none; padding: 5px; cursor: pointer;" %>
+          <% else %>
+            <span style="color: #999; font-size: 12px;">(защищенная учетка)</span>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

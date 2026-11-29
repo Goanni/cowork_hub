@@ -1,0 +1,41 @@
+<h1>Мои счета</h1>
+
+<% if @invoices.any? %>
+  <table style="border-collapse: collapse; width: 100%; margin-top: 20px;">
+    <thead>
+      <tr style="background: #f0f0f0;">
+        <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">№ брони</th>
+        <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Сумма</th>
+        <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Статус</th>
+        <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Дата выставления</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @invoices.each do |invoice| %>
+        <tr>
+          <td style="border: 1px solid #ccc; padding: 10px;">
+            <% user_booking_number = current_user.bookings.order(:created_at).pluck(:id).index(invoice.booking_id) + 1 %>
+            <%= link_to "Бронь №#{user_booking_number}", booking_path(invoice.booking_id) %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 10px;">
+            <%= number_to_currency(invoice.amount, unit: "₽", separator: ",", delimiter: " ") %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 10px;">
+            <% if invoice.status == "paid" %>
+              <span style="color: green; font-weight: bold;">Оплачен</span>
+            <% elsif invoice.status == "cancelled" %>
+              <span style="color: red;">Отменен</span>
+            <% else %>
+              <span style="color: orange; font-weight: bold;">Ожидает оплаты</span>
+            <% end %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 10px;">
+            <%= invoice.issued_at.strftime("%d.%m.%Y %H:%M") if invoice.issued_at %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>У вас пока нет выставленных счетов.</p>
+<% end %>

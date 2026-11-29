@@ -19,6 +19,16 @@ class Booking < ApplicationRecord
 
   attr_accessor :rate_id
 
+  def status_ru
+    case status
+    when "pending" then "Ожидает подтверждения"
+    when "confirmed" then "Подтверждена"
+    when "cancelled" then "Отменена"
+    when "completed" then "Завершена"
+    else status
+    end
+  end
+
   private
 
   def end_time_after_start_time

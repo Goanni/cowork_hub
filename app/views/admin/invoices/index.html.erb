@@ -1,0 +1,56 @@
+<%= render "admin/shared/nav" %>
+
+<h1>Управление счетами</h1>
+
+<% if @invoices.any? %>
+  <table style="border-collapse: collapse; width: 100%; margin-top: 20px;">
+    <thead>
+      <tr style="background: #f0f0f0;">
+        <th style="border: 1px solid #ccc; padding: 8px;">№ счета</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Пользователь</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Место</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Сумма</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Статус</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Дата</th>
+        <th style="border: 1px solid #ccc; padding: 8px;">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @invoices.each do |invoice| %>
+        <tr>
+          <td style="border: 1px solid #ccc; padding: 8px; text-align: center;">
+            #<%= invoice.id %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 8px;">
+            <%= invoice.user.last_name %> <%= invoice.user.first_name %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 8px;">
+            <%= invoice.booking.workspace.name %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 8px; text-align: right;">
+            <%= number_to_currency(invoice.amount, unit: "₽", separator: ",", delimiter: " ") %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 8px; text-align: center;">
+            <% if invoice.status == "paid" %>
+              <span style="color: green; font-weight: bold;">Оплачен</span>
+            <% elsif invoice.status == "cancelled" %>
+              <span style="color: red;">Отменен</span>
+            <% else %>
+              <span style="color: orange; font-weight: bold;">Ожидает оплаты</span>
+            <% end %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 8px;">
+            <%= invoice.issued_at.strftime("%d.%m.%Y") %>
+          </td>
+          <td style="border: 1px solid #ccc; padding: 8px;">
+            <% if invoice.status == "pending" %>
+              <%= button_to "Отметить оплату", admin_invoice_path(invoice, status: "paid"), method: :patch, style: "background: #27ae60; color: white; border: none; padding: 5px; cursor: pointer;" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>В системе пока нет выставленных счетов.</p>
+<% end %>

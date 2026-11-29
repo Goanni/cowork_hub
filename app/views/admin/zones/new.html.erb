@@ -1,0 +1,38 @@
+<h1>Создание новой зоны</h1>
+
+<% if @zone.errors.any? %>
+  <div class="flash alert">
+    <ul>
+      <% @zone.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: [:admin, @zone], local: true do |f| %>
+  <div style="margin-bottom: 10px;">
+    <%= f.label :name, "Название зоны" %>
+    <%= f.text_field :name, required: true %>
+  </div>
+  
+  <div style="margin-bottom: 10px;">
+    <%= f.label :zone_type_id, "Тип зоны" %>
+    <%= f.collection_select :zone_type_id, ZoneType.all, :id, :name, { prompt: "Выберите тип" }, { required: true } %>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <%= f.label :capacity, "Вместимость (чел.)" %>
+    <%= f.number_field :capacity, required: true %>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <%= f.label :description, "Описание" %>
+    <%= f.text_area :description %>
+  </div>
+
+  <div>
+    <%= f.submit "Создать зону", style: "background: #27ae60; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer;" %>
+    <%= link_to "Отмена", admin_zones_path, style: "margin-left: 10px;" %>
+  </div>
+<% end %>

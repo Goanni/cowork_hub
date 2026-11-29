@@ -1,8 +1,9 @@
 class BookingsController < ApplicationController
   before_action :require_login
+  before_action :require_member, only: [:new, :create]
 
   def index
-    @bookings = current_user.bookings.includes(:workspace).order(start_time: :desc)
+    @bookings = current_user.bookings.includes(:workspace, :booking_status_histories).order(created_at: :desc)
   end
 
   def show
@@ -53,21 +54,26 @@ class BookingsController < ApplicationController
       return render :new, status: :unprocessable_entity
     end
 
-    if @workspace.bookings.where(status: %w[pending confirmed])
-                    .where("start_time < ? AND end_time > ?", @booking.end_time, @booking.start_time)
-                    .exists?
-      flash.now[:alert] = "Место уже занято на это время"
-      return render :new, status: :unprocessable_entity
-    end
-
     begin
       ActiveRecord::Base.transaction(isolation: :serializable) do
+        if @workspace.bookings.where(status: %w[pending confirmed])
+                        .where("start_time < ? AND end_time > ?", @booking.end_time, @booking.start_time)
+                        .exists?
+          raise ActiveRecord::Rollback, "Место уже занято на это время"
+        end
+
         @booking.save!
         BookingStatusHistory.create!(booking: @booking, status: @booking.status, changed_at: Time.current)
         Invoice.create!(booking: @booking, user: current_user, amount: @booking.total_price, status: "pending", issued_at: Time.current)
       end
+      
+      NotifyUserJob.perform_later(@booking.id)
+      
       redirect_to bookings_path, notice: "Бронь создана"
       
+    rescue ActiveRecord::Rollback => e
+      flash.now[:alert] = e.message
+      render :new, status: :unprocessable_entity
     rescue ActiveRecord::SerializationFailure
       flash.now[:alert] = "Конфликт бронирования. Попробуйте ещё раз."
       render :new, status: :unprocessable_entity
@@ -81,5 +87,11 @@ class BookingsController < ApplicationController
 
   def booking_params
     params.require(:booking).permit(:start_time, :end_time)
+  end
+
+  def require_member
+    if admin?
+      redirect_to root_path, alert: "Администраторы не могут бронировать места. Используйте аккаунт резидента."
+    end
   end
 end
