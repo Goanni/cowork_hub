@@ -10,18 +10,24 @@ Rails.application.routes.draw do
 
   get "/profile", to: "profiles#show", as: :profile
   resources :invoices, only: [:index]
+  
+  resources :notifications, only: [:index, :show]
 
   resources :zones, only: [:index, :show] do
     resources :workspaces, only: [:index]
   end
   resources :workspaces, only: [:show]
-  resources :bookings, only: [:index, :show, :new, :create]
+  resources :bookings, only: [:index, :show, :new, :create, :update]
+
+  namespace :api do
+    namespace :v1 do
+      resources :zones, only: [:index, :show]
+      resources :bookings, only: [:index, :show]
+      get "notifications/unread_count", to: "notifications#unread_count"
+    end
+  end
 
   namespace :admin do
-    get "workspaces/new"
-    get "workspaces/create"
-    get "workspaces/edit"
-    get "workspaces/update"
     resources :bookings, only: [:index, :update]
     resources :invoices, only: [:index, :update]
     resources :users, only: [:index, :create, :destroy]

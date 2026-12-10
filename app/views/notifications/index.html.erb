@@ -1,0 +1,19 @@
+<h1>Все уведомления</h1>
+
+<% if @notifications.any? %>
+  <div style="margin-top: 20px;">
+    <% @notifications.each do |notification| %>
+      <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 4px; background: <%= notification.read ? '#f9f9f9' : '#e8f5e9' %>;">
+        <p style="margin: 0 0 5px 0;"><%= notification.message %></p>
+        <p style="margin: 0; font-size: 12px; color: #666;">
+          <%= notification.created_at.strftime("%d.%m.%Y %H:%M") %>
+          <% if notification.booking_id %>
+            | <%= link_to "Перейти к брони", booking_path(notification.booking_id) %>
+          <% end %>
+        </p>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p>У вас пока нет уведомлений.</p>
+<% end %>

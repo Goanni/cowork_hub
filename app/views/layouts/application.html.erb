@@ -20,29 +20,31 @@
 
     <style>
       body { font-family: Arial, sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-      header { background: #2c3e50; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+      header { background: #2c3e50; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; position: relative; }
       header a { color: white; text-decoration: none; margin-left: 12px; }
       header a:hover { text-decoration: underline; }
       .container { max-width: 1000px; margin: 20px auto; padding: 0 20px; flex: 1; width: 100%; box-sizing: border-box; }
       
-      /* Стили для всплывающих уведомлений */
-      .flash-container {
-        position: fixed;
-        top: 70px;
-        right: 20px;
-        z-index: 1000;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .flash { 
-        padding: 12px 20px; 
-        border-radius: 4px; 
-        transition: opacity 1s ease;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      }
+      .flash-container { position: fixed; top: 70px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+      .flash { padding: 12px 20px; border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 1s ease; }
       .flash.notice { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
       .flash.alert  { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+      .notif-container { position: relative; display: inline-block; margin-left: 12px; }
+      .notif-checkbox { display: none; }
+      .notif-label { cursor: pointer; color: white; text-decoration: none; display: inline-block; }
+      .notif-label:hover { text-decoration: underline; }
+      .notif-badge { color: #e74c3c; font-weight: bold; margin-left: 2px; }
+      
+      .dropdown-menu { display: none; position: absolute; right: 0; top: 30px; width: 320px; background: white; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; color: #333; }
+      .notif-checkbox:checked ~ .dropdown-menu { display: block; }
+      
+      .dropdown-header { padding: 10px 15px; border-bottom: 1px solid #eee; font-weight: bold; font-size: 14px; background: #f8f9fa; border-radius: 6px 6px 0 0; display: flex; justify-content: space-between; }
+      .dropdown-item { display: block; padding: 10px 15px; border-bottom: 1px solid #eee; text-decoration: none; color: #333; font-size: 13px; }
+      .dropdown-item:hover { background: #f1f1f1; }
+      .dropdown-item.unread { background: #e8f5e9; }
+      .dropdown-footer { padding: 10px 15px; text-align: center; font-size: 13px; background: #f8f9fa; border-radius: 0 0 6px 6px; }
+      .dropdown-footer a { color: #3498db; text-decoration: none; margin: 0; }
       
       footer { background: #f8f9fa; border-top: 1px solid #ddd; padding: 15px 20px; text-align: center; color: #555; font-size: 14px; }
       footer strong { color: #2c3e50; }
@@ -54,7 +56,7 @@
       <div>
         <%= link_to "CoworkHub", root_path, style: "font-weight: bold; font-size: 18px;" %>
       </div>
-      <div>
+      <div style="display: flex; align-items: center;">
         <% if logged_in? %>
           <% if admin? %>
             <%= link_to "Панель управления", admin_bookings_path %>
@@ -66,6 +68,35 @@
             <%= link_to "Профиль", profile_path %>
           <% end %>
           
+          <div class="notif-container">
+            <input type="checkbox" id="notif-toggle" class="notif-checkbox">
+            <label for="notif-toggle" class="notif-label">
+              Уведомления<span id="notif-badge" class="notif-badge"><% if unread_notifications_count > 0 %>(<%= unread_notifications_count %>)<% end %></span>
+            </label>
+            
+            <div class="dropdown-menu">
+              <div class="dropdown-header">
+                <span>Последние уведомления</span>
+              </div>
+              
+              <% recent_notifications = current_user.notifications.order(created_at: :desc).limit(5) %>
+              <% if recent_notifications.any? %>
+                <% recent_notifications.each do |n| %>
+                  <%= link_to notification_path(n), class: "dropdown-item #{n.read ? '' : 'unread'}" do %>
+                    <div style="font-weight: <%= n.read ? 'normal' : 'bold' %>;"><%= truncate(n.message, length: 40) %></div>
+                    <div style="color: #888; font-size: 11px; margin-top: 3px;"><%= n.created_at.strftime("%d.%m %H:%M") %></div>
+                  <% end %>
+                <% end %>
+              <% else %>
+                <div style="padding: 15px; text-align: center; color: #888;">Нет уведомлений</div>
+              <% end %>
+              
+              <div class="dropdown-footer">
+                <%= link_to "Все уведомления", notifications_path %>
+              </div>
+            </div>
+          </div>
+          
           <%= link_to "Выйти", logout_path, data: { turbo_method: :delete } %>
         <% else %>
           <%= link_to "Зоны", zones_path %>
@@ -75,26 +106,14 @@
       </div>
     </header>
 
-    <div class="flash-container">
+    <div class="flash-container" id="flash-container">
       <% if notice %>
-        <div class="flash notice" id="flash-message"><%= notice %></div>
+        <div class="flash notice"><%= notice %></div>
       <% end %>
       <% if alert %>
-        <div class="flash alert" id="flash-message"><%= alert %></div>
+        <div class="flash alert"><%= alert %></div>
       <% end %>
     </div>
-
-    <script>
-      document.addEventListener("turbo:load", function() {
-        const flash = document.getElementById("flash-message");
-        if (flash) {
-          setTimeout(function() {
-            flash.style.opacity = "0";
-            setTimeout(function() { flash.remove(); }, 1000);
-          }, 3000);
-        }
-      });
-    </script>
 
     <div class="container">
       <%= yield %>
@@ -104,5 +123,37 @@
       <strong>Режим работы коворкинга:</strong> 
       Ежедневно с <%= Workspace::WORK_START_HOUR %>:00 до <%= Workspace::WORK_END_HOUR %>:00
     </footer>
+
+    <script>
+      document.addEventListener("turbo:load", function() {
+        const flashContainer = document.getElementById("flash-container");
+        if (flashContainer) {
+          setTimeout(function() {
+            const flashes = flashContainer.querySelectorAll(".flash");
+            flashes.forEach(function(flash) {
+              flash.style.opacity = "0";
+              setTimeout(function() { flash.remove(); }, 1000);
+            });
+          }, 3000);
+        }
+
+        <% if logged_in? %>
+          function checkUnreadNotifications() {
+            fetch('/api/v1/notifications/unread_count')
+              .then(response => response.json())
+              .then(data => {
+                const badge = document.getElementById('notif-badge');
+                if (data.count > 0) {
+                  badge.innerText = `(${data.count})`;
+                } else {
+                  badge.innerText = '';
+                }
+              })
+              .catch(error => console.error('Ошибка при проверке уведомлений:', error));
+          }
+          setInterval(checkUnreadNotifications, 15000);
+        <% end %>
+      });
+    </script>
   </body>
 </html>
