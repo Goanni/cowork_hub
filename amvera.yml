@@ -1,0 +1,18 @@
+activeDeadline: null
+name: cowork-seed
+tariffId: "30"
+cron: "* * * * *"
+concurrencyPolicy: FORBID
+
+meta:
+  environment: docker
+  toolchain:
+    name: docker
+
+build:
+  dockerfile: cowork_hub/Dockerfile
+
+run:
+  command: bash
+  args: -c "bundle exec rails db:seed"
+  persistenceMount: /rails/storage
