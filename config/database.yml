@@ -1,3 +1,5 @@
+production_db: &production_db postgresql://coworkhub:M2fXzKxAUCBM1@cnpg-coworkhub-db-rw:5432/coworkhubproduction
+
 default: &default
   adapter: postgresql
   encoding: unicode
@@ -16,20 +18,14 @@ test:
   database: cowork_hub_test
 
 production:
-  primary: &primary_production
-    <<: *default
-    database: cowork_hub_production
-    username: cowork_hub
-    password: <%= ENV["COWORK_HUB_DATABASE_PASSWORD"] %>
+  primary:
+    url: *production_db
   cache:
-    <<: *primary_production
-    database: cowork_hub_production_cache
+    url: *production_db
     migrations_paths: db/cache_migrate
   queue:
-    <<: *primary_production
-    database: cowork_hub_production_queue
+    url: *production_db
     migrations_paths: db/queue_migrate
   cable:
-    <<: *primary_production
-    database: cowork_hub_production_cable
+    url: *production_db
     migrations_paths: db/cable_migrate
